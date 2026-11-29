@@ -206,6 +206,10 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun getAppVersionName(): String =
+            packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+
+        @JavascriptInterface
         fun isAndroidApp(): Boolean = true
 
         @JavascriptInterface

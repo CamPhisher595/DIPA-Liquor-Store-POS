@@ -20,8 +20,8 @@ android {
         applicationId = "com.dealer.pos"
         minSdk = 23
         targetSdk = 35
-        versionCode = 9
-        versionName = "2.9"
+        versionCode = 10
+        versionName = "2.10"
     }
 
     sourceSets {

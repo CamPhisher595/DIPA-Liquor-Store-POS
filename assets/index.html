@@ -2747,11 +2747,26 @@ function loadStoreSettingsIntoReceipt() {
     };
 }
 
-// Display integer Android version codes as major.minor (for example, 8 -> 8.0).
+function parseAppVersion(value) {
+    const match = String(value ?? '').trim().match(/^[vV]?(\d+(?:\.\d+)*)(?:[-+][0-9A-Za-z.-]+)?$/);
+    if (!match) return null;
+    const parts = match[1].split('.').map(Number);
+    return parts.every(Number.isSafeInteger) ? parts : null;
+}
+
+function compareAppVersions(left, right) {
+    for (let index = 0; index < Math.max(left.length, right.length); index++) {
+        const leftPart = left[index] || 0;
+        const rightPart = right[index] || 0;
+        if (leftPart !== rightPart) return leftPart > rightPart ? 1 : -1;
+    }
+    return 0;
+}
+
 function formatAppVersionLabel(value) {
     const label = String(value ?? '').trim();
-    const match = label.match(/^([vV]?)(\d+)$/);
-    return match ? `${match[1]}${match[2]}.0` : label;
+    const match = label.match(/^[vV]?(\d+(?:\.\d+)*)$/);
+    return match ? match[1] : label;
 }
 
 async function checkForGithubAppUpdate() {
@@ -2806,11 +2821,25 @@ async function checkForGithubAppUpdate() {
         }
 
         const apk = (release.assets || []).find(asset =>
-            /^DIPA-Liquor-Store-POS-v([1-9]\d*)\.apk$/i.test(asset.name)
+            /^DIPA-Liquor-Store-POS-v([1-9]\d*(?:\.\d+)*)\.apk$/i.test(asset.name)
         );
         const latestUrl = release.html_url || releasesUrl;
 
-        if (bridge && typeof bridge.getAppVersionCode === 'function') {
+        if (bridge && typeof bridge.getAppVersionName === 'function') {
+            const currentVersion = parseAppVersion(bridge.getAppVersionName());
+            const latestVersion = parseAppVersion(release.tag_name) ||
+                parseAppVersion(apk?.name.match(/-v([1-9]\d*(?:\.\d+)*)\.apk$/i)?.[1]);
+            if (!currentVersion || !latestVersion || !apk ||
+                compareAppVersions(latestVersion, currentVersion) <= 0) {
+                status.textContent = 'No updates available';
+                link.hidden = true;
+                return;
+            }
+
+            status.textContent = `Latest version: ${formatAppVersionLabel(release.tag_name || apk.name)}`;
+            link.href = apk.browser_download_url;
+            link.textContent = 'Update';
+        } else if (bridge && typeof bridge.getAppVersionCode === 'function') {
             const currentVersionCode = Number(bridge.getAppVersionCode());
             if (!Number.isSafeInteger(currentVersionCode) || currentVersionCode < 0) {
                 status.textContent = 'No updates available';
