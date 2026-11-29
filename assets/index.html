@@ -60,25 +60,6 @@
             <button type="button" class="app-menu-link" onclick="closeAppMenu(); openAdminPanel()">
                 <span class="app-menu-icon" aria-hidden="true">⚙️</span><span>Admin Panel</span>
             </button>
-            <button type="button" class="app-menu-link contact-menu-trigger" aria-expanded="false" aria-controls="menuContactDetails" onclick="openStoreContact()">
-                <span class="app-menu-icon" aria-hidden="true">📍</span><span>Contacts</span>
-            </button>
-            <div id="menuContactDetails" class="menu-contact-details" hidden>
-                <div class="contact-tree">
-                    <a class="contact-tree-entry contact-tree-link" id="menuContactPhoneDetail" href="#">
-                        <span class="contact-row-arrow" aria-hidden="true">›</span>
-                        <span class="contact-tree-copy"><small>Phone</small><span id="menuContactPhone">Not set</span></span>
-                    </a>
-                    <a class="contact-tree-entry contact-tree-link" id="menuContactEmailDetail" href="#">
-                        <span class="contact-row-arrow" aria-hidden="true">›</span>
-                        <span class="contact-tree-copy"><small>Email</small><span id="menuContactEmail">Not set</span></span>
-                    </a>
-                    <a class="contact-tree-entry contact-tree-link" id="menuContactAddressDetail" href="#" target="_blank" rel="noopener noreferrer">
-                        <span class="contact-row-arrow" aria-hidden="true">›</span>
-                        <span class="contact-tree-copy"><small>Address</small><span id="menuContactAddress">Not set</span></span>
-                    </a>
-                </div>
-            </div>
             <section class="app-menu-release" aria-labelledby="appUpdateHeading">
                 <h2 id="appUpdateHeading">GitHub Releases</h2>
                 <p id="appUpdateStatus" role="status" aria-live="polite">Checking for updates…</p>
@@ -249,25 +230,6 @@
         </div>
     </div>
 
-    <div id="contactModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
-        <div class="modal-content contact-modal-content">
-            <span class="close-btn" onclick="closeModal('contactModal')">&times;</span>
-            <h3 id="contactModalTitle">Contact DIPA Liquor Store</h3>
-            <p class="contact-detail">
-                <span class="contact-detail-label">Address</span>
-                <span id="contactAddress">Not set</span>
-            </p>
-            <p class="contact-detail" id="contactPhoneDetail">
-                <span class="contact-detail-label">Phone</span>
-                <a id="contactPhone" href="#">Not set</a>
-            </p>
-            <p class="contact-detail" id="contactEmailDetail">
-                <span class="contact-detail-label">Email</span>
-                <a id="contactEmail" href="#" aria-label="Send email to DIPA Liquor Store">Not set</a>
-            </p>
-        </div>
-    </div>
-
     <div id="adminPasswordModal" class="modal admin-password-overlay" role="dialog" aria-modal="true" aria-labelledby="adminPasswordTitle">
         <form class="admin-password-card" onsubmit="submitAdminPassword(event)">
             <button class="admin-password-close" type="button" aria-label="Close" onclick="closeAdminPasswordModal()">&times;</button>
@@ -370,7 +332,7 @@
                         <label>PAN / VAT<input id="adminStorePan" type="text"></label>
                         <label>Address<input id="adminStoreAddress" type="text"></label>
                         <label>Phone<input id="adminStorePhone" type="tel" autocomplete="tel"></label>
-                        <label>Contact Email<input id="adminStoreEmail" type="email" autocomplete="email" placeholder="store@example.com"></label>
+                        <label>Store Email<input id="adminStoreEmail" type="email" autocomplete="email" placeholder="store@example.com"></label>
                         <label>Receipt Footer<input id="adminStoreFooter" type="text"></label>
                         <button type="button" class="success-btn" onclick="saveAdminStoreSettings()">Save Settings</button>
                     </div>
@@ -497,8 +459,8 @@ let products = [
         category: "WHISKY",
         image: "product-images/Signature-Premier-Grain.png",
         sizes: [
-            { volume: "Half", price: 720 },
-            { volume: "Full", price: 2880 }
+            { volume: "Half", price: 730 },
+            { volume: "Full", price: 2920 }
         ]
     },    
     {
@@ -608,9 +570,17 @@ let products = [
     {
         name: "BIG MASTER Perfect Fruit Red Wine",
         category: "WINE",
-        image: "product-images/BIG-MASTER-red-wine.png",
+        image: "product-images/BIG-MASTER-Perfect-Fruit-Red-Wine.png",
         sizes: [
-            { volume: "Full", price: 850 }
+            { volume: "Full", price: 865 }
+        ]
+    },
+    {
+        name: "BIG MASTER Mix Fruit Wine",
+        category: "WINE",
+        image: "product-images/BIG-MASTER-Mix-Fruit-Wine.png",
+        sizes: [
+            { volume: "Full", price: 865 }
         ]
     },
 
@@ -1083,7 +1053,7 @@ function itemDisplayName(item) {
 }
 
 // Keep the floating cart out of the way whenever a navigation drawer or
-// dialog is open. This prevents the cart from covering password/admin/contact UI.
+// dialog is open. This prevents the cart from covering password/admin UI.
 function syncCartOverlayVisibility() {
     const menuOpen = document.getElementById('appMenuOverlay')?.classList.contains('open');
     const modalOpen = Array.from(document.querySelectorAll('.modal'))
@@ -1104,12 +1074,6 @@ function openAppMenu() {
 
 function closeAppMenu() {
     const overlay = document.getElementById('appMenuOverlay');
-    const contactDetails = document.getElementById('menuContactDetails');
-    const contactTrigger = document.querySelector('.contact-menu-trigger');
-    contactDetails.hidden = true;
-    contactDetails.classList.remove('contact-panel-open', 'contact-panel-opening', 'contact-panel-closing');
-    contactTrigger.setAttribute('aria-expanded', 'false');
-    contactTrigger.classList.remove('expanded');
     if (!overlay.classList.contains('open')) return;
     overlay.classList.remove('open');
     syncCartOverlayVisibility();
@@ -1121,60 +1085,6 @@ function closeAppMenu() {
 
 function closeAppMenuFromBackdrop(event) {
     if (event.target === event.currentTarget) closeAppMenu();
-}
-
-function openStoreContact() {
-    const panel = document.getElementById('menuContactDetails');
-    const trigger = document.querySelector('.contact-menu-trigger');
-    const willOpen = panel.hidden;
-    const settings = getStoreSettings();
-    const address = String(settings.address || 'Kapilvastu 9 Jagdishpur').trim();
-    const phone = String(settings.phone || '+977 9763672434').trim();
-    const email = String(settings.email || 'tharuk595@gmail.com').trim();
-
-    document.getElementById('menuContactAddress').textContent = address || 'Not set';
-    const phoneRow = document.getElementById('menuContactPhoneDetail');
-    const phoneLink = document.getElementById('menuContactPhone');
-    phoneRow.hidden = !phone;
-    if (phone) {
-        phoneLink.textContent = phone;
-        phoneRow.href = `tel:${phone.replace(/[^\d+]/g, '')}`;
-        phoneRow.setAttribute('aria-label', `Call ${phone}`);
-    }
-
-    const emailRow = document.getElementById('menuContactEmailDetail');
-    const emailLink = document.getElementById('menuContactEmail');
-    emailRow.hidden = !email;
-    if (email) {
-        emailLink.textContent = email;
-        emailRow.href = `mailto:${encodeURIComponent(email).replace('%40', '@')}`;
-        emailRow.setAttribute('aria-label', `Email ${email}`);
-    }
-
-    const addressRow = document.getElementById('menuContactAddressDetail');
-    addressRow.href = 'https://goo.gl/maps/rzpvYnmNBujkbAVH8';
-    addressRow.setAttribute('aria-label', 'Open DIPA Liquor Store location on Google Maps');
-
-    if (willOpen) {
-        panel.hidden = false;
-        panel.classList.remove('contact-panel-closing');
-        panel.classList.add('contact-panel-opening');
-        requestAnimationFrame(() => {
-            panel.classList.add('contact-panel-open');
-            panel.classList.remove('contact-panel-opening');
-        });
-    } else {
-        panel.classList.remove('contact-panel-open', 'contact-panel-opening');
-        panel.classList.add('contact-panel-closing');
-        window.setTimeout(() => {
-            if (!panel.classList.contains('contact-panel-open')) {
-                panel.hidden = true;
-                panel.classList.remove('contact-panel-closing');
-            }
-        }, 240);
-    }
-    trigger.setAttribute('aria-expanded', String(willOpen));
-    trigger.classList.toggle('expanded', willOpen);
 }
 
 function initTheme() {
@@ -2748,7 +2658,7 @@ async function saveAdminStoreSettings() {
     const email = emailInput.value.trim();
     if (email && !emailInput.checkValidity()) {
         emailInput.focus();
-        showToast('Enter a valid contact email.');
+        showToast('Enter a valid store email.');
         return;
     }
 
@@ -2837,6 +2747,13 @@ function loadStoreSettingsIntoReceipt() {
     };
 }
 
+// Display integer Android version codes as major.minor (for example, 8 -> 8.0).
+function formatAppVersionLabel(value) {
+    const label = String(value ?? '').trim();
+    const match = label.match(/^([vV]?)(\d+)$/);
+    return match ? `${match[1]}${match[2]}.0` : label;
+}
+
 async function checkForGithubAppUpdate() {
     const bridge = window.AndroidFileBridge;
     const status = document.getElementById('appUpdateStatus');
@@ -2844,56 +2761,93 @@ async function checkForGithubAppUpdate() {
     const releasesUrl = 'https://github.com/CamPhisher595/DIPA-Liquor-Store-POS/releases/latest';
     if (!status || !link) return;
 
-    status.textContent = 'Checking GitHub Releases…';
+    status.textContent = 'Checking for updates…';
     link.hidden = true;
 
     try {
-        const response = await fetch(
+        const apiUrls = [
             'https://api.github.com/repos/CamPhisher595/DIPA-Liquor-Store-POS/releases/latest',
-            { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' }
-        );
-        if (response.status === 404) {
-            status.textContent = 'No published releases are available yet.';
+            'https://api.github.com/repos/CamPhisher595/DIPA-Liquor-Store-POS/releases?per_page=1'
+        ];
+        let release = null;
+        let sawForbidden = false;
+
+        for (const apiUrl of apiUrls) {
+            try {
+                const response = await fetch(apiUrl, {
+                    headers: {
+                        Accept: 'application/vnd.github+json',
+                        'X-GitHub-Api-Version': '2022-11-28'
+                    },
+                    cache: 'no-store'
+                });
+
+                if (response.status === 404) continue;
+                if (response.status === 403) {
+                    sawForbidden = true;
+                    continue;
+                }
+                if (!response.ok) continue;
+
+                const payload = await response.json();
+                release = Array.isArray(payload) ? (payload[0] || null) : payload;
+                if (release) break;
+            } catch (apiError) {
+                console.warn('GitHub update endpoint unavailable.', apiError);
+            }
+        }
+
+        if (!release) {
+            // Keep the update area clean when GitHub has no release data or
+            // blocks the API request (for example, HTTP 403/rate limiting).
+            status.textContent = 'No updates available';
+            link.hidden = true;
             return;
         }
-        if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}.`);
 
-        const release = await response.json();
         const apk = (release.assets || []).find(asset =>
             /^DIPA-Liquor-Store-POS-v([1-9]\d*)\.apk$/i.test(asset.name)
         );
         const latestUrl = release.html_url || releasesUrl;
 
-        if (apk && bridge && typeof bridge.getAppVersionCode === 'function') {
-            const versionCode = Number(apk.name.match(/-v([1-9]\d*)\.apk$/i)?.[1]);
+        if (bridge && typeof bridge.getAppVersionCode === 'function') {
             const currentVersionCode = Number(bridge.getAppVersionCode());
-            if (!Number.isSafeInteger(versionCode) || !Number.isSafeInteger(currentVersionCode)) {
-                throw new Error('GitHub release or installed app has an invalid version code.');
-            }
-            if (versionCode <= currentVersionCode) {
-                status.textContent = `You’re up to date (version ${currentVersionCode}).`;
+            if (!Number.isSafeInteger(currentVersionCode) || currentVersionCode < 0) {
+                status.textContent = 'No updates available';
+                link.hidden = true;
                 return;
             }
-            status.textContent = `Version ${release.tag_name || versionCode} is available.`;
+
+            if (!apk) {
+                status.textContent = 'No updates available';
+                link.hidden = true;
+                return;
+            }
+
+            const versionCode = Number(apk.name.match(/-v([1-9]\d*)\.apk$/i)?.[1]);
+            if (!Number.isSafeInteger(versionCode) || versionCode <= currentVersionCode) {
+                status.textContent = 'No updates available';
+                link.hidden = true;
+                return;
+            }
+
+            const latestVersion = formatAppVersionLabel(release.tag_name || versionCode);
+            status.textContent = `Latest version: ${latestVersion}`;
             link.href = apk.browser_download_url;
-            link.textContent = 'Download app update';
+            link.textContent = 'Update';
         } else {
-            status.textContent = release.tag_name
-                ? `Latest release: ${release.tag_name}`
-                : 'A new GitHub release is available.';
+            const latestVersion = formatAppVersionLabel(release.tag_name || 'Latest');
+            status.textContent = `Latest version: ${latestVersion}`;
             link.href = apk?.browser_download_url || latestUrl;
-            link.textContent = apk ? 'Download app update' : 'View GitHub release';
+            link.textContent = 'Update';
         }
         link.hidden = false;
     } catch (error) {
         console.warn('Could not check GitHub for app updates.', error);
-        status.textContent = 'Could not check for updates. Please try again later.';
-        link.href = releasesUrl;
-        link.textContent = 'Open GitHub Releases';
-        link.hidden = false;
+        status.textContent = 'No updates available';
+        link.hidden = true;
     }
 }
-
 window.checkForGithubAppUpdate = checkForGithubAppUpdate;
 
 // Always start with checkout closed; it should open only after an explicit Checkout action.
